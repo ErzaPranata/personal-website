@@ -7,7 +7,7 @@ const CHARS = "!<>-_\\/[]{}—=+*^?#________";
 export default function ScrambleText({ text }: { text: string }) {
   const [displayText, setDisplayText] = useState("");
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
+  const isInView = useInView(ref, { once: true, margin: "0px" });
 
   useEffect(() => {
     if (!isInView) return;
@@ -40,5 +40,10 @@ export default function ScrambleText({ text }: { text: string }) {
     };
   }, [text, isInView]);
 
-  return <span ref={ref}>{displayText}</span>;
+  // Teks asli dirender (tersembunyi) sebelum animasi agar span punya ukuran: WebKit/iOS tidak memicu IntersectionObserver untuk elemen kosong.
+  return (
+    <span ref={ref} style={{ visibility: displayText ? "visible" : "hidden" }}>
+      {displayText || text}
+    </span>
+  );
 }
