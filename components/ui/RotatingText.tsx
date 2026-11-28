@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+const words = ["Web Developer", "Backend Developer", "Cyber Security", "Data Analyst", "Web Designer", "Graphic Design"];
+
 export default function RotatingText() {
-  const words = ["Web Developer", "Backend Developer", "Cyber Security", "Data Analyst", "Web Designer", "Graphic Design"];
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
   const [currentText, setCurrentText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -31,7 +32,7 @@ export default function RotatingText() {
 
     const timer = setTimeout(handleType, typingSpeed);
     return () => clearTimeout(timer);
-  }, [currentText, isDeleting, currentWordIndex, words]);
+  }, [currentText, isDeleting, currentWordIndex]);
 
   return (
     <span className="inline-flex items-center select-none leading-tight pb-2">

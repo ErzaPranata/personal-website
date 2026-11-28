@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Navbar from "../components/ui/Navbar";
 import Hero from "../components/ui/Hero";
@@ -12,17 +12,18 @@ import { motion, useScroll } from "framer-motion";
 
 // three.js besar: muat di bundle terpisah setelah halaman tampil, tanpa SSR (butuh WebGL/window)
 const Background3D = dynamic(() => import("../components/ui/Background3D"), { ssr: false });
+const subscribeNoop = () => () => {};
 
 export default function Home() {
   const [formStatus, setFormStatus] = useState<"IDLE" | "LOADING" | "SUCCESS" | "ERROR">("IDLE");
   const [copied, setCopied] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  // true hanya di client (false saat SSR/hydration) tanpa setState di effect; dipakai untuk createPortal ke document.body
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const [activeSection, setActiveSection] = useState("about");
   // MotionValue: progress bar update tanpa re-render seluruh halaman tiap scroll
   const { scrollYProgress } = useScroll();
 
   useEffect(() => {
-    setMounted(true);
     const sections = ["about", "projects", "education", "experience", "skills", "contact"];
     const observers = sections.map((id) => {
       const el = document.getElementById(id);
@@ -68,7 +69,7 @@ export default function Home() {
         form.reset();
         setTimeout(() => setFormStatus("IDLE"), 4000);
       }
-    } catch (error) {
+    } catch {
       setFormStatus("ERROR");
       form.reset();
       setTimeout(() => setFormStatus("IDLE"), 4000);
@@ -169,7 +170,7 @@ export default function Home() {
               className="section-header"
             >
               <div className="section-divider" />
-              <span className="section-subtitle">// Technical Showcase</span>
+              <span className="section-subtitle">{"// Technical Showcase"}</span>
               <h2 className="section-title">Featured Projects</h2>
             </motion.div>
 
@@ -382,7 +383,7 @@ export default function Home() {
           <section id="education" className="education-section">
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.15 }} variants={fadeUpVariant} className="section-header">
               <div className="section-divider" />
-              <span className="section-subtitle">// Academic Background</span>
+              <span className="section-subtitle">{"// Academic Background"}</span>
               <h2 className="section-title">Education</h2>
             </motion.div>
 
@@ -435,7 +436,7 @@ export default function Home() {
           <section id="experience" className="experience-section">
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.15 }} variants={fadeUpVariant} className="section-header">
               <div className="section-divider" />
-              <span className="section-subtitle">// Leadership & Society</span>
+              <span className="section-subtitle">{"// Leadership & Society"}</span>
               <h2 className="section-title">Featured Experience</h2>
             </motion.div>
 
@@ -487,7 +488,7 @@ export default function Home() {
           <section id="skills" className="skills-section">
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.15 }} variants={fadeUpVariant} className="section-header">
               <div className="section-divider" />
-              <span className="section-subtitle">// Toolbelt</span>
+              <span className="section-subtitle">{"// Toolbelt"}</span>
               <h2 className="section-title">Skills & Capabilities</h2>
             </motion.div>
 
@@ -621,7 +622,7 @@ export default function Home() {
                   <span>Available For Opportunities</span>
                 </div>
 
-                <span className="contact-subtitle">// Opportunities</span>
+                <span className="contact-subtitle">{"// Opportunities"}</span>
                 <h2 className="contact-title">Get In Touch!</h2>
                 
                 <p className="contact-desc">

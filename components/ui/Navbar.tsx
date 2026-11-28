@@ -2,17 +2,17 @@
 
 import { useEffect, useState } from "react";
 
+const navItems = [
+  { label: "About", id: "about" },
+  { label: "Projects", id: "projects" },
+  { label: "Education", id: "education" },
+  { label: "Experience", id: "experience" },
+  { label: "Skills", id: "skills" },
+  { label: "Contact", id: "contact" },
+];
+
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState("about");
-
-  const navItems = [
-    { label: "About", id: "about" },
-    { label: "Projects", id: "projects" },
-    { label: "Education", id: "education" },
-    { label: "Experience", id: "experience" },
-    { label: "Skills", id: "skills" },
-    { label: "Contact", id: "contact" },
-  ];
 
   useEffect(() => {
     const sectionIds = navItems.map((item) => item.id);

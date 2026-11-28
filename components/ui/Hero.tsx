@@ -32,7 +32,7 @@ export default function Hero() {
         
         <div className="hero-title-wrapper">
           <h1 className="hero-title">
-            Hi, I'm{" "}
+            Hi, I&apos;m{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-fuchsia-400 to-violet-500">
               Erza Pranata.
             </span>
