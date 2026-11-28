@@ -5,10 +5,13 @@ import Navbar from "../components/ui/Navbar";
 import Hero from "../components/ui/Hero";
 import ImageSlider from "../components/ui/ImageSlider";
 import InteractiveBackground from "../components/ui/InteractiveBackground";
-import Background3D from "../components/ui/Background3D";
+import dynamic from "next/dynamic";
 import BackgroundMatrixParticles from "../components/ui/BackgroundMatrixParticles";
 import SmoothScroll from "../components/ui/SmoothScroll";
 import { motion, useScroll } from "framer-motion";
+
+// three.js besar: muat di bundle terpisah setelah halaman tampil, tanpa SSR (butuh WebGL/window)
+const Background3D = dynamic(() => import("../components/ui/Background3D"), { ssr: false });
 
 export default function Home() {
   const [formStatus, setFormStatus] = useState<"IDLE" | "LOADING" | "SUCCESS" | "ERROR">("IDLE");

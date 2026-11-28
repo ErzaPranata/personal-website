@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://erzapranata.vercel.app"),
   title: "Erza Pranata | Software Engineer & Tech Enthusiast",
   description: "Portofolio profesional Erza Pranata Ramadhan. Lulusan Teknik Informatika (IPK 3.76) dengan keahlian di Web Development, Backend API, Machine Learning, dan Cyber Security.",
   keywords: ["Erza Pranata", "Software Engineer", "Backend Developer", "Web Developer", "Cyber Security", "Data Mining", "Portofolio IT"],

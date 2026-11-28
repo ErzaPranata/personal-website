@@ -16,6 +16,10 @@ export default function BackgroundMatrixParticles() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    // shortcut: dicek sekali saat mount, resize desktop->HP tidak mematikan loop; cukup untuk kasus nyata.
+    // Di HP background cukup Background3D: lapisan partikel dilewati agar GPU tidak berat.
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -30,6 +34,7 @@ export default function BackgroundMatrixParticles() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
       if (widthChanged || particles.length === 0) initParticles();
+      if (reduceMotion) draw(); // resize mengosongkan canvas; mode statis gambar ulang sekali
     };
 
     const initParticles = () => {
@@ -99,7 +104,7 @@ export default function BackgroundMatrixParticles() {
         }
       }
 
-      animationFrameId = requestAnimationFrame(draw);
+      if (!reduceMotion) animationFrameId = requestAnimationFrame(draw);
     };
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -127,5 +132,5 @@ export default function BackgroundMatrixParticles() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="fixed inset-0 z-0 pointer-events-none w-full h-full" />;
+  return <canvas ref={canvasRef} className="fixed inset-0 z-0 pointer-events-none w-full h-full hidden md:block" />;
 }
