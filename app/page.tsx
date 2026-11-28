@@ -8,24 +8,18 @@ import InteractiveBackground from "../components/ui/InteractiveBackground";
 import Background3D from "../components/ui/Background3D";
 import BackgroundMatrixParticles from "../components/ui/BackgroundMatrixParticles";
 import SmoothScroll from "../components/ui/SmoothScroll";
-import { motion } from "framer-motion";
+import { motion, useScroll } from "framer-motion";
 
 export default function Home() {
   const [formStatus, setFormStatus] = useState<"IDLE" | "LOADING" | "SUCCESS" | "ERROR">("IDLE");
   const [copied, setCopied] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState("about");
+  // MotionValue: progress bar update tanpa re-render seluruh halaman tiap scroll
+  const { scrollYProgress } = useScroll();
 
   useEffect(() => {
     setMounted(true);
-    const handleScroll = () => {
-      const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalScroll > 0) {
-        setScrollProgress((window.scrollY / totalScroll) * 100);
-      }
-    };
-    window.addEventListener("scroll", handleScroll);
     const sections = ["about", "projects", "education", "experience", "skills", "contact"];
     const observers = sections.map((id) => {
       const el = document.getElementById(id);
@@ -45,7 +39,6 @@ export default function Home() {
     });
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
       observers.forEach((obs) => {
         if (obs) obs.observer.unobserve(obs.el);
       });
@@ -138,9 +131,9 @@ export default function Home() {
         
         <Background3D activeSection={activeSection}/>
         <BackgroundMatrixParticles/>
-        <div 
-          className="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-purple-500 via-fuchsia-500 to-violet-600 z-[9999] transition-all duration-100 ease-out"
-          style={{ width: `${scrollProgress}%` }}
+        <motion.div
+          className="fixed top-0 left-0 w-full h-[3px] origin-left bg-gradient-to-r from-purple-500 via-fuchsia-500 to-violet-600 z-[9999]"
+          style={{ scaleX: scrollYProgress }}
         />
 
         <div 

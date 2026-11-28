@@ -25,9 +25,11 @@ export default function BackgroundMatrixParticles() {
     const mouse = { x: -1000, y: -1000, radius: 140 };
 
     const resizeCanvas = () => {
+      // Di HP, address bar muncul/hilang saat scroll hanya mengubah tinggi: jangan acak ulang partikel.
+      const widthChanged = canvas.width !== window.innerWidth;
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      initParticles();
+      if (widthChanged || particles.length === 0) initParticles();
     };
 
     const initParticles = () => {

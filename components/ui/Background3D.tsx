@@ -34,7 +34,8 @@ function AnimatedTorus({ activeSection }: { activeSection: string }) {
 export default function Background3D({ activeSection }: { activeSection: string }) {
   return (
     <div className="fixed inset-0 z-0 pointer-events-none">
-      <Canvas camera={{ position: [0, 0, 30], fov: 45 }}>
+      {/* dpr dibatasi: layar HP DPR 3 tanpa batas = 9x piksel per frame */}
+      <Canvas camera={{ position: [0, 0, 30], fov: 45 }} dpr={[1, 1.5]} gl={{ powerPreference: "high-performance" }}>
         <AnimatedTorus activeSection={activeSection} />
       </Canvas>
     </div>
