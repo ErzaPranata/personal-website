@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import RotatingText from "./RotatingText";
 
 const SYMBOLS = [
   { text: "</>", className: "top-[4%] left-[52%]" },
@@ -44,7 +45,10 @@ export default function Hero() {
           <HeroWord index={2} className="hero-title-accent">Erza</HeroWord>{" "}
           <HeroWord index={3} className="hero-title-accent">Pranata.</HeroWord>
         </h1>
-        <p className="hero-subtitle rise" style={delay(0.25)}>Web &amp; Backend Developer</p>
+        <div className="mt-5 rise" style={delay(0.25)}>
+          <p className="hero-subtitle">Interested in</p>
+          <div className="text-2xl sm:text-3xl md:text-4xl mt-1.5"><RotatingText /></div>
+        </div>
 
         <p className="hero-desc rise" style={delay(0.32)}>
           Lulusan S1 Teknik Informatika yang memiliki minat kuat pada bidang pengembangan web, backend developer, keamanan siber, analisis data dan desain grafis. Berpengalaman merancang aplikasi yang aman dan efisien melalui berbagai proyek nyata. Berbekal kemampuan belajar cepat dan dedikasi tinggi, saya siap berkontribusi menciptakan solusi teknologi yang bermanfaat bagi pertumbuhan perusahaan.

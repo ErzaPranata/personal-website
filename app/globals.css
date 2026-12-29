@@ -57,7 +57,7 @@ a:focus-visible, button:focus-visible { @apply outline-2 outline-offset-2 outlin
 .hero-status-badge { @apply text-sm text-purple-300; }
 .hero-title { @apply text-[2.6rem] sm:text-6xl lg:text-7xl font-semibold tracking-tight text-white leading-[1.05] mt-4; }
 .hero-title-accent { @apply text-transparent bg-clip-text bg-gradient-to-b from-white to-purple-400; }
-.hero-subtitle { @apply text-xl md:text-2xl text-zinc-200 mt-4; }
+.hero-subtitle { @apply text-sm md:text-base font-mono uppercase tracking-widest text-zinc-400; }
 .hero-desc { @apply text-zinc-300 text-sm md:text-base leading-relaxed max-w-xl mt-5; }
 .hero-actions { @apply flex flex-wrap items-center gap-3 mt-8; }
 .hero-visual { @apply w-full max-w-[280px] mx-auto; }
