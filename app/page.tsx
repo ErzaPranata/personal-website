@@ -124,6 +124,9 @@ export default function Home() {
     "/projects/Management-RT/rt8.jpg"
   ];
 
+  // Simpan file di public/projects/ITAM, lalu daftarkan path-nya di sini, mis. "/projects/ITAM/itam1.jpg".
+  const itamimg: string[] = [];
+
   const fadeUpVariant = {
     hidden: { opacity: 0, y: 40, scale: 0.96 },
     visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] as const } }
@@ -176,6 +179,46 @@ export default function Home() {
 
             <div className="project-list">
               
+              <motion.div 
+                initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.15 }} variants={fadeUpVariant}
+                className="project-card group"
+              >
+                <div className="project-visual">
+                  <div className="project-image-wrapper">
+                    <ImageSlider images={itamimg} />
+                  </div>
+                  <p className="project-caption">* Capture Project.</p>
+                  
+                  <div className="project-actions">
+                    <a href="https://github.com/erzapranata" target="_blank" rel="noopener noreferrer" className="btn-source">
+                      <span>Codebase</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5"><path strokeLinecap="round" strokeLinejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" /></svg>
+                    </a>
+                    <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="btn-demo">
+                      <span>Demo Video</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5"><path strokeLinecap="round" strokeLinejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z" /></svg>
+                    </a>
+                  </div>
+                </div>
+                
+                <div className="project-content">
+                  <div>
+                    <div className="project-meta">
+                      <span>Fullstack Web App / IT Asset Management</span>
+                      <span className="text-zinc-500">2026</span>
+                    </div>
+                    <h3 className="project-title">Sistem Informasi IT Asset Management (ITAM)</h3>
+                    <p className="project-desc">
+                      Aplikasi internal instansi pemerintah untuk mengelola siklus hidup aset TI dari hulu ke hilir: kontrak pengadaan, QC penerimaan, distribusi & mutasi, pemeliharaan, stock opname, hingga penghapusan aset. Dilengkapi otorisasi RBAC untuk 7 peran pengguna, pelacakan aset via <em>scan QR/barcode</em>, manajemen lisensi software, cetak dokumen BAST ke PDF, serta log aktivitas.
+                    </p>
+                  </div>
+
+                  <div className="project-tech">
+                    <span className="tech-badge">Next.js</span> • <span className="tech-badge">TypeScript</span> • <span className="tech-badge">Tailwind CSS</span> • <span className="tech-badge">Express.js</span> • <span className="tech-badge">Prisma ORM</span> • <span className="tech-badge">PostgreSQL</span> • <span className="tech-badge">Swagger UI</span>
+                  </div>
+                </div>
+              </motion.div>
+
               <motion.div 
                 initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.15 }} variants={fadeUpVariant}
                 className="project-card group"

@@ -39,6 +39,9 @@ export default function ImageSlider({ images }: ImageSliderProps) {
           }`}
         />
       ))}
+      {images.length === 0 && (
+        <p className="text-xs font-mono text-zinc-400">Screenshot segera hadir</p>
+      )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
 
       {/* TOMBOL NAVIGASI MANUAL */}
