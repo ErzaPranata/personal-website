@@ -207,7 +207,7 @@ export default function Home() {
                 {formStatus === "ERROR" && (
                   <div className="flex items-center gap-3 bg-rose-500/10 border border-rose-500/20 text-rose-400 px-5 py-3.5 rounded-xl shadow-2xl backdrop-blur-md animate-[slide-in_0.3s_ease-out] pointer-events-auto">
                     <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse flex-shrink-0" />
-                    <span className="text-xs font-mono font-medium tracking-wide">⚠️ Gagal mengirim. Cek koneksi atau ID Formspree Anda.</span>
+                    <span className="text-xs font-mono font-medium tracking-wide">⚠️ Gagal mengirim. Coba lagi atau kirim lewat email.</span>
                   </div>
                 )}
               </div>,
