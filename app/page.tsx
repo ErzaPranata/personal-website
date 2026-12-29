@@ -137,7 +137,10 @@ export default function Home() {
                       <h3 className="text-lg md:text-xl font-semibold text-white">{item.school}</h3>
                       <p className="text-sm text-zinc-300 mt-1">{item.detail}</p>
                       {item.certificate && (
-                        <a href={item.certificate} target="_blank" rel="noopener noreferrer" className="btn-secondary btn-small mt-4">Sertifikat Basic Computer Algorithm Competency (2023)</a>
+                        <div className="flex flex-wrap gap-3 mt-4">
+                          <a href={item.certificate} target="_blank" rel="noopener noreferrer" className="btn-secondary btn-small">Sertifikat Basic Computer Algorithm Competency (2023)</a>
+                          <a href="https://s.id/erzapranata" target="_blank" rel="noopener noreferrer" className="btn-secondary btn-small">Sertifikasi Lainnya</a>
+                        </div>
                       )}
                     </div>
                   </Reveal>

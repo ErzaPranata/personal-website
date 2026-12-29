@@ -77,13 +77,9 @@ a:focus-visible, button:focus-visible { @apply outline-2 outline-offset-2 outlin
 .slider-button { @apply absolute top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/80 border border-white/15 text-white flex items-center justify-center hover:bg-purple-600 transition-colors cursor-pointer; }
 .slider-count { @apply absolute bottom-3 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-black/80 text-[11px] text-zinc-200 tabular-nums; }
 .project-meta { @apply flex justify-between gap-4 text-xs text-purple-300; }
-.project-title { @apply text-xl font-semibold text-white mt-2 tracking-tight leading-snug; }
-.featured .project-title { @apply md:text-2xl; }
+.project-title { @apply text-xl md:text-2xl font-semibold text-white mt-2 tracking-tight leading-snug; }
 .project-desc { @apply text-zinc-300 text-sm mt-3 leading-relaxed; }
 .project-tech { @apply flex flex-wrap gap-x-4 gap-y-1.5 mt-5 text-xs text-zinc-400; }
-.other-projects { @apply grid grid-cols-1 lg:grid-cols-3 gap-6 lg:mt-16; }
-.other-card { @apply h-full p-5 flex flex-col; }
-.other-card .project-title { @apply text-lg; }
 
 /* === EDUCATION SECTION === */
 .timeline { @apply relative pl-10 space-y-14 before:content-[''] before:absolute before:left-[7px] before:inset-y-2 before:w-px before:bg-white/10; }
