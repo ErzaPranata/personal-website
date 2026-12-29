@@ -1,126 +1,156 @@
 "use client";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useReducedMotion } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
-const SECTION_Y_POSITIONS: Record<string, number> = {
-  about: 14,
-  projects: 8,
-  education: 2,
-  experience: -4,
-  skills: -10,
-  contact: -16,
-};
+// Jalur pita: x = pecahan setengah lebar layar, y = satuan dunia. Di hero pita ada di sisi kanan, jauh dari teks.
+const PATH: [number, number][] = [
+  [0.3, 17], [0.72, 9], [0.94, 1], [0.6, -6], [-0.1, -11], [-0.8, -16], [-0.95, -24],
+  [-0.65, -31], [0.1, -36], [0.85, -41], [0.95, -48], [0.4, -54], [-0.4, -60],
+];
+const TRAVEL = 40; // jarak naik pita dari awal sampai akhir halaman
+const HALF_HEIGHT = 30 * Math.tan(THREE.MathUtils.degToRad(22.5)); // setengah tinggi area pandang di z = 0
 
-// Warna torus bergeser halus mengikuti section aktif
-const SECTION_COLORS: Record<string, string> = {
-  about: "#a855f7",
-  projects: "#c026d3",
-  education: "#8b5cf6",
-  experience: "#d946ef",
-  skills: "#7c3aed",
-  contact: "#a855f7",
-};
+const vertexShader = /* glsl */ `
+  varying vec2 vUv;
+  varying vec3 vNormalView;
+  varying vec3 vToCamera;
+  varying vec4 vClip;
+  varying float vPathY;
+  void main() {
+    vUv = uv;
+    vPathY = position.y;
+    vNormalView = normalMatrix * normal;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vToCamera = -mv.xyz;
+    vClip = projectionMatrix * mv;
+    gl_Position = vClip;
+  }
+`;
 
-const { damp } = THREE.MathUtils;
+const fragmentShader = /* glsl */ `
+  uniform float uHead;
+  uniform float uTime;
+  uniform float uIntensity;
+  uniform float uHalo;
+  varying vec2 vUv;
+  varying vec3 vNormalView;
+  varying vec3 vToCamera;
+  varying vec4 vClip;
+  varying float vPathY;
+  void main() {
+    float facing = abs(dot(normalize(vNormalView), normalize(vToCamera)));
+    float rim = pow(1.0 - facing, 2.0);
+    float drawn = smoothstep(uHead, uHead + 2.0, vPathY);
+    float tip = exp(-abs(vPathY - uHead - 1.5) * 0.5);
+    float pulse = pow(0.5 + 0.5 * sin(vUv.x * 36.0 - uTime * 0.9), 14.0);
+    // Kolom tengah diredupkan supaya pita tidak bersaing dengan teks
+    float side = mix(0.2, 1.0, smoothstep(0.4, 0.85, abs(vClip.x / vClip.w)));
+    float shape = mix(0.3 + rim * 0.7, pow(facing, 3.0) * 0.2, uHalo);
+    vec3 color = mix(vec3(0.55, 0.25, 0.95), vec3(0.95, 0.88, 1.0), clamp(rim * 0.5 + tip * 0.6 + pulse * 0.6, 0.0, 1.0) * (1.0 - uHalo * 0.7));
+    float alpha = shape * (1.0 + tip * 0.8 + pulse * 0.6) * drawn * side * uIntensity;
+    gl_FragColor = vec4(color, alpha);
+  }
+`;
 
-function AnimatedTorus({ activeSection, reduceMotion }: { activeSection: string; reduceMotion: boolean }) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const materialRef = useRef<THREE.MeshBasicMaterial>(null);
+// offset menggeser untaian, sehingga satu jalur cukup untuk pita utama dan filamen pendampingnya
+const STRANDS = [
+  { radius: 0.2, offset: 0, halo: 0 },
+  { radius: 1.5, offset: 0, halo: 1 },
+  { radius: 0.05, offset: 1.1, halo: 0 },
+  { radius: 0.035, offset: -1.5, halo: 0 },
+];
+
+function LightRibbon({ reduceMotion }: { reduceMotion: boolean }) {
+  const groupRef = useRef<THREE.Group>(null);
   const invalidate = useThree((s) => s.invalidate);
-  // Geometri lebih ringan di layar kecil (dibaca sekali saat mount; komponen tanpa SSR)
-  const [tubular, radial] = window.innerWidth < 768 ? [128, 24] : [256, 64];
+  // Dibulatkan: address bar HP mengubah tinggi layar saat scroll dan tidak boleh membangun ulang geometri
+  const aspect = useThree((s) => Math.round((s.size.width / s.size.height) * 4) / 4);
+  const small = useThree((s) => s.size.width < 768);
+  const motion = useRef({ progress: 0, head: 14, time: 0, intensity: 0 });
 
-  // Nilai animasi disimpan di ref agar scroll/pointer tidak memicu re-render React
-  const pointer = useRef({ x: 0, y: 0 });
-  const motion = useRef({ progress: 0, lastProgress: 0, spin: 0, px: 0, py: 0 });
-  const targetColor = useRef(new THREE.Color(SECTION_COLORS.about));
+  const strands = useMemo(() => {
+    const halfWidth = HALF_HEIGHT * Math.max(aspect, 0.5);
+    return STRANDS.map(({ radius, offset, halo }) => {
+      const curve = new THREE.CatmullRomCurve3(
+        PATH.map(([x, y], i) => new THREE.Vector3(x * halfWidth + offset * Math.sin(i * 1.7), y + offset * 0.6, Math.cos(i * 1.3) * 2 + offset))
+      );
+      const material = new THREE.ShaderMaterial({
+        vertexShader,
+        fragmentShader,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uHead: { value: 14 }, uTime: { value: 0 }, uIntensity: { value: 0 }, uHalo: { value: halo } },
+      });
+      return { geometry: new THREE.TubeGeometry(curve, small ? 180 : 360, radius, small ? 8 : 14), material };
+    });
+  }, [aspect, small]);
 
   useEffect(() => {
-    targetColor.current.set(SECTION_COLORS[activeSection] ?? SECTION_COLORS.about);
-    // Mode reduced motion pakai frameloop "demand": render ulang hanya saat section berganti
-    if (reduceMotion) invalidate();
-  }, [activeSection, reduceMotion, invalidate]);
+    invalidate();
+    return () => strands.forEach((s) => { s.geometry.dispose(); s.material.dispose(); });
+  }, [strands, invalidate]);
 
   useEffect(() => {
     if (reduceMotion) return;
-    // Canvas ada di wrapper pointer-events-none, jadi pointer dibaca dari window (mouse dan sentuhan)
-    const onPointerMove = (e: PointerEvent) => {
-      pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1;
-    };
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onPointerMove);
-  }, [reduceMotion]);
+    const onScroll = () => invalidate();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [reduceMotion, invalidate]);
 
-  useFrame((state, delta) => {
-    const mesh = meshRef.current;
-    const material = materialRef.current;
-    if (!mesh || !material) return;
+  useFrame((_, delta) => {
+    const group = groupRef.current;
+    if (!group) return;
+    const m = motion.current;
 
-    const targetY = SECTION_Y_POSITIONS[activeSection] ?? 14;
     if (reduceMotion) {
-      mesh.position.set(0, targetY, 0);
-      material.color.copy(targetColor.current);
-      return;
+      Object.assign(m, { progress: 0, head: -100, intensity: 0.4 });
+    } else {
+      const dt = Math.min(delta, 0.05); // setelah jeda, delta bisa sangat besar
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+      const pastHero = Math.min(window.scrollY / (window.innerHeight * 0.8), 1);
+      const intensity = THREE.MathUtils.lerp(small ? 0.55 : 1, small ? 0.22 : 0.5, pastHero);
+      const head = -progress * TRAVEL - 9 - progress * 8;
+
+      m.progress = THREE.MathUtils.damp(m.progress, progress, 5, dt);
+      m.head = THREE.MathUtils.damp(m.head, head, 2.2, dt);
+      m.intensity = THREE.MathUtils.damp(m.intensity, intensity, 3, dt);
+      m.time += dt;
+
+      // Di HP render berhenti saat diam agar baterai dan GPU tidak terbebani; di desktop kilau tetap berjalan
+      const moving = Math.abs(m.head - head) > 0.02 || Math.abs(m.progress - progress) > 0.0005;
+      if (!small || moving) invalidate();
     }
 
-    const m = motion.current;
-    // delta bisa 0 di frame pertama: 0/0 = NaN akan merusak scale/rotasi selamanya
-    if (delta <= 0) return;
-    const dt = Math.min(delta, 0.1); // cegah lompatan setelah tab kembali aktif
-
-    // Scroll-scrub: rotasi terikat progres scroll, dihaluskan agar terasa "berat" dan mulus
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const rawProgress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
-    m.progress = damp(m.progress, rawProgress, 4, dt);
-
-    // Kecepatan scroll menambah putaran sesaat, lalu meluruh
-    const velocity = (m.progress - m.lastProgress) / dt;
-    m.lastProgress = m.progress;
-    m.spin = damp(m.spin, Math.min(Math.abs(velocity) * 6, 3), 3, dt);
-
-    m.px = damp(m.px, pointer.current.x, 2.5, dt);
-    m.py = damp(m.py, pointer.current.y, 2.5, dt);
-
-    const t = state.clock.elapsedTime;
-    mesh.rotation.x = 1.2 + m.progress * Math.PI * 1.5 + m.py * 0.3;
-    mesh.rotation.y = 0.5 + m.progress * Math.PI * 2 + m.px * 0.4;
-    mesh.rotation.z += dt * (0.05 + m.spin * 0.5);
-
-    mesh.position.y = damp(mesh.position.y, targetY, 3.5, dt);
-    mesh.position.x = damp(mesh.position.x, m.px * 2, 2.5, dt);
-
-    // Sedikit "bernapas" + membesar saat scroll cepat
-    const scale = 1.6 + Math.sin(t * 0.6) * 0.03 + m.spin * 0.04;
-    mesh.scale.setScalar(scale);
-
-    material.color.lerp(targetColor.current, 1 - Math.exp(-3 * dt));
-    material.opacity = 0.15 + m.spin * 0.03;
+    group.position.y = m.progress * TRAVEL;
+    for (const child of group.children) {
+      const { uniforms } = (child as THREE.Mesh).material as THREE.ShaderMaterial;
+      uniforms.uHead.value = m.head;
+      uniforms.uTime.value = m.time;
+      uniforms.uIntensity.value = m.intensity;
+    }
   });
 
   return (
-    <mesh ref={meshRef} scale={1.6} rotation={[1.2, 0.5, 0]}>
-      <torusKnotGeometry args={[9, 1.2, tubular, radial]} />
-      <meshBasicMaterial ref={materialRef} color={SECTION_COLORS.about} wireframe transparent opacity={0.15} />
-    </mesh>
+    <group ref={groupRef}>
+      {strands.map((s, i) => (
+        <mesh key={i} geometry={s.geometry} material={s.material} frustumCulled={false} />
+      ))}
+    </group>
   );
 }
 
-export default function Background3D({ activeSection }: { activeSection: string }) {
+export default function Background3D() {
   const reduceMotion = useReducedMotion() ?? false;
 
   return (
-    <div className="fixed inset-0 z-0 pointer-events-none">
+    <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
       {/* dpr dibatasi: layar HP DPR 3 tanpa batas = 9x piksel per frame */}
-      <Canvas
-        camera={{ position: [0, 0, 30], fov: 45 }}
-        dpr={[1, 1.5]}
-        gl={{ powerPreference: "high-performance" }}
-        frameloop={reduceMotion ? "demand" : "always"}
-      >
-        <AnimatedTorus activeSection={activeSection} reduceMotion={reduceMotion} />
+      <Canvas camera={{ position: [0, 0, 30], fov: 45 }} dpr={[1, 1.5]} frameloop="demand">
+        <LightRibbon reduceMotion={reduceMotion} />
       </Canvas>
     </div>
   );

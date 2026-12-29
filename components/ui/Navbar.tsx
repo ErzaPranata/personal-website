@@ -13,6 +13,7 @@ const navItems = [
 
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState("about");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const sectionIds = navItems.map((item) => item.id);
@@ -44,52 +45,55 @@ export default function Navbar() {
     };
   }, []);
 
-  const handleScroll = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      const elementPosition = element.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({
-        top: elementPosition - 100,
-        behavior: "smooth"
-      });
-    }
-  };
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   return (
-    <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-3xl rounded-full border border-white/5 bg-[#0a0a0c]/70 backdrop-blur-md px-6 py-3 flex items-center justify-between shadow-2xl">
-      <button 
-        onClick={() => handleScroll("about")}
-        className="text-sm font-bold tracking-tight text-white font-mono hover:opacity-80 transition-opacity cursor-pointer"
-      >
-        ERZA<span className="text-purple-500">.</span>
-      </button>
+    <nav aria-label="Navigasi utama" className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-3xl rounded-3xl border border-white/10 ${menuOpen ? "bg-[#0a0a0c]" : "bg-[#0a0a0c]/90"} md:bg-[#0a0a0c]/70 md:backdrop-blur-md px-5 py-2.5`}>
+      <div className="flex items-center justify-between">
+        <a href="#about" className="text-sm font-bold tracking-tight text-white py-2">ERZA<span className="text-purple-400">.</span></a>
 
-      <div className="hidden md:flex items-center gap-1">
-        {navItems.map((item) => {
-          const isActive = activeSection === item.id;
-          return (
-            <button
+        <div className="hidden md:flex items-center gap-1">
+          {navItems.map((item) => (
+            <a
               key={item.id}
-              onClick={() => handleScroll(item.id)}
-              className={`text-xs font-medium px-3 py-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                isActive
-                  ? "bg-purple-500/10 text-purple-400 font-semibold border border-purple-500/20 shadow-inner"
-                  : "text-zinc-400 hover:text-zinc-200 border border-transparent"
-              }`}
+              href={`#${item.id}`}
+              aria-current={activeSection === item.id ? "location" : undefined}
+              className={`text-xs font-medium px-3 py-1.5 rounded-full transition-colors duration-200 ${activeSection === item.id ? "bg-white/10 text-white" : "text-zinc-400 hover:text-white"}`}
             >
               {item.label}
-            </button>
-          );
-        })}
+            </a>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <a href="/assets/CV-Erza.pdf" download="CV-Erza.pdf" className="text-xs font-medium px-4 py-2 rounded-full bg-purple-600 hover:bg-purple-700 text-white transition-colors">CV ↓</a>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+            className="md:hidden w-11 h-11 -mr-2 flex items-center justify-center text-white"
+          >
+            <svg fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
+              <path strokeLinecap="round" d={menuOpen ? "M6 6l12 12M18 6 6 18" : "M4 8h16M4 16h16"} />
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <a 
-        href="/assets/CV-Erza.pdf" 
-        download="CV-Erza.pdf"
-        className="text-xs font-mono font-medium px-4 py-1.5 rounded-full bg-purple-600 hover:bg-purple-700 text-white shadow-lg shadow-purple-600/10 transition-colors"
-      >
-        CV ↓
-      </a>
+      {menuOpen && (
+        <div id="mobile-menu" className="md:hidden pt-2 pb-1 mt-2 border-t border-white/10">
+          {navItems.map((item) => (
+            <a key={item.id} href={`#${item.id}`} onClick={() => setMenuOpen(false)} className={`block py-3 text-sm ${activeSection === item.id ? "text-white" : "text-zinc-400"}`}>{item.label}</a>
+          ))}
+        </div>
+      )}
     </nav>
   );
 }
