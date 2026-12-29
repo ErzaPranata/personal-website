@@ -74,12 +74,10 @@ export default function Home() {
         setTimeout(() => setFormStatus("IDLE"), 4000);
       } else {
         setFormStatus("ERROR");
-        form.reset();
         setTimeout(() => setFormStatus("IDLE"), 4000);
       }
     } catch {
       setFormStatus("ERROR");
-      form.reset();
       setTimeout(() => setFormStatus("IDLE"), 4000);
     }
   };
