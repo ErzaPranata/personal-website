@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import RotatingText from "./RotatingText";
+import { PROJECTS } from "./Projects";
 
 const SYMBOLS = [
   { text: "</>", className: "top-[4%] left-[52%]" },
@@ -12,9 +13,9 @@ const SYMBOLS = [
 ];
 
 const METRICS = [
-  { value: "3.76", label: "IPK S1" },
-  { value: "2.100+", label: "Data berita" },
-  { value: "0,36 dtk", label: "Enkripsi AES" },
+  { value: "3.76", label: "IPK / 4.00" },
+  { value: String(PROJECTS.length), label: "Proyek" },
+  { value: "8", label: "Sertifikat" },
 ];
 
 // Animasi hero murni CSS (kelas "rise") agar teks utama tampil tanpa menunggu JavaScript
@@ -56,18 +57,17 @@ export default function Hero() {
 
         <div className="hero-actions rise" style={delay(0.4)}>
           <a href="#projects" className="btn-primary">Lihat Proyek</a>
-          <a href="/assets/CV-Erza.pdf" target="_blank" rel="noopener noreferrer" className="btn-secondary">Resume PDF</a>
         </div>
       </div>
 
       <div className="hero-visual rise" style={delay(0.2)}>
         <div className="hero-photo-frame">
-          <Image src="/assets/PP.jpg" alt="Erza Pranata Ramadhan" fill loading="eager" sizes="280px" className="hero-photo-img" />
+          <Image src="/assets/PP-cutout.webp" alt="Erza Pranata Ramadhan" fill loading="eager" sizes="300px" className="hero-photo-img" />
         </div>
         <dl className="hero-metrics">
           {METRICS.map((m) => (
             <div key={m.label} className="flex flex-col-reverse justify-end">
-              <dt className="text-[11px] text-zinc-400 mt-1">{m.label}</dt>
+              <dt className="text-xs text-zinc-400 mt-1">{m.label}</dt>
               <dd className="text-lg font-semibold text-white tracking-tight whitespace-nowrap">{m.value}</dd>
             </div>
           ))}

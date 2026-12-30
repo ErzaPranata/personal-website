@@ -34,6 +34,7 @@ const fragmentShader = /* glsl */ `
   uniform float uTime;
   uniform float uIntensity;
   uniform float uHalo;
+  uniform float uOpen;
   varying vec2 vUv;
   varying vec3 vNormalView;
   varying vec3 vToCamera;
@@ -47,6 +48,8 @@ const fragmentShader = /* glsl */ `
     float pulse = pow(0.5 + 0.5 * sin(vUv.x * 36.0 - uTime * 0.9), 14.0);
     // Kolom tengah diredupkan supaya pita tidak bersaing dengan teks
     float side = mix(0.2, 1.0, smoothstep(0.4, 0.85, abs(vClip.x / vClip.w)));
+    // Di hero, area bawah layar bebas teks: pita tetap terang sampai keluar layar
+    side = mix(side, 1.0, uOpen * smoothstep(-0.4, -0.65, vClip.y / vClip.w));
     float shape = mix(0.3 + rim * 0.7, pow(facing, 3.0) * 0.2, uHalo);
     vec3 color = mix(vec3(0.55, 0.25, 0.95), vec3(0.95, 0.88, 1.0), clamp(rim * 0.5 + tip * 0.6 + pulse * 0.6, 0.0, 1.0) * (1.0 - uHalo * 0.7));
     float alpha = shape * (1.0 + tip * 0.8 + pulse * 0.6) * drawn * side * uIntensity;
@@ -68,7 +71,7 @@ function LightRibbon({ reduceMotion }: { reduceMotion: boolean }) {
   // Dibulatkan: address bar HP mengubah tinggi layar saat scroll dan tidak boleh membangun ulang geometri
   const aspect = useThree((s) => Math.round((s.size.width / s.size.height) * 4) / 4);
   const small = useThree((s) => s.size.width < 768);
-  const motion = useRef({ progress: 0, head: 14, time: 0, intensity: 0 });
+  const motion = useRef({ progress: 0, head: 14, time: 0, intensity: 0, open: 0 });
 
   const strands = useMemo(() => {
     const halfWidth = HALF_HEIGHT * Math.max(aspect, 0.5);
@@ -82,7 +85,7 @@ function LightRibbon({ reduceMotion }: { reduceMotion: boolean }) {
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
-        uniforms: { uHead: { value: 14 }, uTime: { value: 0 }, uIntensity: { value: 0 }, uHalo: { value: halo } },
+        uniforms: { uHead: { value: 14 }, uTime: { value: 0 }, uIntensity: { value: 0 }, uHalo: { value: halo }, uOpen: { value: 0 } },
       });
       return { geometry: new THREE.TubeGeometry(curve, small ? 180 : 360, radius, small ? 8 : 14), material };
     });
@@ -113,11 +116,13 @@ function LightRibbon({ reduceMotion }: { reduceMotion: boolean }) {
       const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
       const pastHero = Math.min(window.scrollY / (window.innerHeight * 0.8), 1);
       const intensity = THREE.MathUtils.lerp(small ? 0.55 : 1, small ? 0.22 : 0.5, pastHero);
-      const head = -progress * TRAVEL - 9 - progress * 8;
+      const head = -progress * TRAVEL - 15 - progress * 2; // selalu di bawah tepi layar
+      const open = small ? 0 : 1 - pastHero; // di HP teks hero selebar layar, jadi tetap diredupkan
 
       m.progress = THREE.MathUtils.damp(m.progress, progress, 5, dt);
       m.head = THREE.MathUtils.damp(m.head, head, 2.2, dt);
       m.intensity = THREE.MathUtils.damp(m.intensity, intensity, 3, dt);
+      m.open = THREE.MathUtils.damp(m.open, open, 3, dt);
       m.time += dt;
 
       // Di HP render berhenti saat diam agar baterai dan GPU tidak terbebani; di desktop kilau tetap berjalan
@@ -131,6 +136,7 @@ function LightRibbon({ reduceMotion }: { reduceMotion: boolean }) {
       uniforms.uHead.value = m.head;
       uniforms.uTime.value = m.time;
       uniforms.uIntensity.value = m.intensity;
+      uniforms.uOpen.value = m.open;
     }
   });
 

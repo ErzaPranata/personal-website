@@ -45,6 +45,17 @@ const SKILLS = [
   },
 ];
 
+// Garis dari pusat satu dot ke dot berikutnya; penuh tepat saat dot berikutnya menyala (60% tinggi layar)
+function TimelineLine() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 60%", "end 60%"] });
+  return (
+    <div ref={ref} className="timeline-line" aria-hidden="true">
+      <motion.div className="timeline-progress reveal" style={{ scaleY: scrollYProgress }} />
+    </div>
+  );
+}
+
 export default function Home() {
   const [formStatus, setFormStatus] = useState<"IDLE" | "LOADING" | "SUCCESS" | "ERROR">("IDLE");
   const [copied, setCopied] = useState(false);
@@ -52,10 +63,6 @@ export default function Home() {
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
   // MotionValue: progress bar update tanpa re-render seluruh halaman tiap scroll
   const { scrollYProgress } = useScroll();
-
-  // Garis waktu Education menyala mengikuti posisi scroll
-  const timelineRef = useRef<HTMLOListElement>(null);
-  const { scrollYProgress: timelineProgress } = useScroll({ target: timelineRef, offset: ["start 60%", "end 60%"] });
 
   const handleSubmitForm = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -120,10 +127,10 @@ export default function Home() {
           {/* ================= EDUCATION SECTION ================= */}
           <section id="education" className="page-section">
             <SectionHeader subtitle="Academic Background" title="Education" />
-            <ol ref={timelineRef} className="timeline">
-              <motion.div className="timeline-progress reveal" style={{ scaleY: timelineProgress }} aria-hidden="true" />
-              {EDUCATION.map((item) => (
+            <ol className="timeline">
+              {EDUCATION.map((item, i) => (
                 <li key={item.school} className="timeline-item">
+                  {i < EDUCATION.length - 1 && <TimelineLine />}
                   <motion.span
                     className="timeline-node reveal"
                     initial={{ opacity: 0.25 }} whileInView={{ opacity: 1 }} viewport={{ once: true, margin: "0px 0px -40% 0px" }} transition={{ duration: 0.4 }}
@@ -216,9 +223,9 @@ export default function Home() {
 
             <div className="contact-grid">
               <div>
-                <SectionHeader subtitle="Available For Opportunities" title="Get In Touch!" />
+                <SectionHeader subtitle={<span className="status-badge"><span className="status-dot" aria-hidden="true" />Available For Opportunities</span>} title="Get In Touch!" />
                 <Reveal>
-                  <p className="text-zinc-300 text-sm md:text-base leading-relaxed max-w-sm">Hubungi langsung untuk peluang karir atau diskusi proyek di:</p>
+                  <p className="contact-intro">Hubungi langsung untuk peluang karir atau diskusi proyek di:</p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <a href="mailto:erzapranataramadhan@gmail.com" className="text-white hover:text-purple-300 underline underline-offset-4 decoration-white/20 text-sm md:text-base break-all">erzapranataramadhan@gmail.com</a>
                     <button type="button" onClick={handleCopyEmail} className="btn-secondary btn-small">{copied ? "Copied!" : "Copy"}</button>

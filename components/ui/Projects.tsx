@@ -16,7 +16,7 @@ interface Project {
 
 const numbered = (path: string, count: number) => Array.from({ length: count }, (_, i) => `/projects/${path}${i + 1}.jpg`);
 
-const PROJECTS: Project[] = [
+export const PROJECTS: Project[] = [
   {
     title: "Sistem Informasi IT Asset Management (ITAM)",
     category: "Fullstack Web App",

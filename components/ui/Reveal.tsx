@@ -39,7 +39,7 @@ export function Words({ text, className = "" }: { text: string; className?: stri
   );
 }
 
-export function SectionHeader({ subtitle, title }: { subtitle: string; title: string }) {
+export function SectionHeader({ subtitle, title }: { subtitle: React.ReactNode; title: string }) {
   return (
     <div className="section-header">
       <Reveal className="section-subtitle">{subtitle}</Reveal>
